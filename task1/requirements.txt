@@ -1,0 +1,5 @@
+numpy
+rapidfuzz
+unidecode
+fastapi
+uvicorn

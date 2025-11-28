@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AURA AI · Chef Assistant – Tech Stack</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header class="top-nav">
+    <div class="nav-left">
+      <span class="nav-logo-dot"></span>
+      <span class="nav-brand">AURA Chef</span>
+    </div>
+    <nav class="nav-links">
+      <a href="index.html#hero">Home</a>
+      <a href="index.html#demo">Demo</a>
+      <a href="index.html#how-it-works">How it works</a>
+      <a href="index.html#stack" class="active">Tech Stack</a>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <section class="page-section slide-in">
+      <div class="section-header">
+        <h2>Tech Stack</h2>
+        <p>
+          The project is intentionally lightweight and fully local, but still showcases
+          a clean combination of ML, LLMs and modern web practices.
+        </p>
+      </div>
+
+      <div class="stack-grid">
+        <div class="stack-card">
+          <h3>Backend & API</h3>
+          <ul>
+            <li><span class="tag-chip">Python</span> as the core language</li>
+            <li><span class="tag-chip">FastAPI</span> for REST endpoint <code>/chat/recipes</code></li>
+            <li><span class="tag-chip">Uvicorn</span> as ASGI server</li>
+            <li>Enables clean JSON-based communication with the frontend</li>
+          </ul>
+        </div>
+
+        <div class="stack-card">
+          <h3>ML Model (Retriever)</h3>
+          <ul>
+            <li><span class="tag-chip">scikit-learn</span> for TF-IDF & Logistic Regression</li>
+            <li><span class="tag-chip">joblib</span> for saving vectorizer & classifier</li>
+            <li>Training script: <code>backend/train_model.py</code></li>
+            <li>Data source: <code>backend/recipes.json</code></li>
+          </ul>
+        </div>
+
+        <div class="stack-card">
+          <h3>Local LLM (Generator)</h3>
+          <ul>
+            <li><span class="tag-chip">transformers</span> library</li>
+            <li>Model: <span class="tag-chip">google/flan-t5-small</span></li>
+            <li>Runs fully on CPU – no external API keys</li>
+            <li>Used only for natural language explanation layer</li>
+          </ul>
+        </div>
+
+        <div class="stack-card">
+          <h3>Frontend</h3>
+          <ul>
+            <li>Pure <span class="tag-chip">HTML</span>, <span class="tag-chip">CSS</span>, <span class="tag-chip">JavaScript</span></li>
+            <li>Responsive layout (grid + flex) and subtle animations</li>
+            <li>Chat-like UI integrated with backend via <code>fetch</code></li>
+            <li>Hero page styled as a food/recipe landing page</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <span>AURA AI Recipe App · Tech Stack</span>
+    <span class="mono">Optimised for local laptops</span>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AURA AI · Chef Assistant</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <header class="top-nav">
+    <div class="nav-left">
+      <span class="nav-logo-dot"></span>
+      <span class="nav-brand">AURA Chef</span>
+    </div>
+
+    <nav class="nav-links">
+      <a href="index.html" class="active">Home</a>
+      <a href="demo.html">Demo</a>
+      <a href="how-it-works.html">How it works</a>
+      <a href="stack.html">Tech Stack</a>
+    </nav>
+  </header>
+
+  <!-- HERO SECTION (FULL SCREEN) -->
+  <section id="hero" class="hero">
+    <div class="hero-overlay"></div>
+
+    <div class="hero-inner">
+      <p class="hero-eyebrow">SMART RECIPE ASSISTANT</p>
+
+      <h1 class="hero-heading">
+        Hi, I'm your <span>AI Chef Assistant</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        Type the ingredients lying in your kitchen and I’ll suggest the best
+        matching recipe using a custom ML model + a local LLM running entirely on your machine.
+      </p>
+
+      <div class="hero-actions">
+        <!-- UPDATED HERE -->
+        <a href="demo.html" class="btn-primary hero-btn">
+          🍳 Try Recipe Demo
+        </a>
+      </div>
+
+      <div class="hero-tags">
+        <span>Runs locally (no paid API)</span>
+        <span>TF-IDF + Logistic Regression retriever</span>
+        <span>Local LLM: FLAN-T5-small</span>
+      </div>
+    </div>
+
+    <div class="scroll-hint" onclick="scrollToNext()">
+      <span class="scroll-text">Scroll to learn more</span>
+      <span class="scroll-icon">⌄</span>
+    </div>
+  </section>
+
+  <!-- OVERVIEW SECTION -->
+  <section class="page-section">
+    <div class="section-header">
+      <h2>What this project does</h2>
+      <p>A fully local AI-powered cooking assistant: ingredients in → recipe out.</p>
+    </div>
+
+    <div class="feature-grid">
+
+      <!-- Feature 1 -->
+      <div class="feature-card">
+        <h3>Chat with Your Chef</h3>
+        <p>Describe your ingredients in natural language. The system understands free text automatically.</p>
+        <a class="text-link" href="demo.html">Open demo →</a>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="feature-card">
+        <h3>Local ML Prediction</h3>
+        <p>The backend picks the best recipe using a custom recipe dataset + TF-IDF model.</p>
+        <span class="mini-hint">No internet required.</span>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="feature-card demo-mini-ui">
+        <div class="demo-mini-header">
+          <div class="dot red"></div>
+          <div class="dot yellow"></div>
+          <div class="dot green"></div>
+          <span class="demo-mini-title">Mini Preview</span>
+        </div>
+        <div class="demo-mini-body">
+          <div class="demo-mini-bubble user">egg, onion, tomato</div>
+          <div class="demo-mini-bubble bot">
+            Looks like you can make a simple Masala Omelette 🍳  
+            I'll use egg, onion and tomato.  
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS PREVIEW -->
+  <section id="how-it-works" class="page-section">
+    <div class="section-header">
+      <h2>How it works – End-to-End Flow</h2>
+      <p>The system uses a retriever (ML classifier) + generator (local LLM) to keep things fast and intelligent.</p>
+    </div>
+
+    <div class="steps-grid">
+
+      <div class="step-card">
+        <div class="step-badge">01</div>
+        <h3>Ingredients Normalisation</h3>
+        <p>User input is cleaned, lowercased, split, de-duplicated.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-badge">02</div>
+        <h3>Recipe Prediction</h3>
+        <p>TF-IDF + Logistic Regression selects the best recipe.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-badge">03</div>
+        <h3>Matched vs Missing</h3>
+        <p>The system compares user ingredients with recipe requirements.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-badge">04</div>
+        <h3>LLM Explanation</h3>
+        <p>A local FLAN-T5 LLM generates the final conversational answer.</p>
+      </div>
+
+    </div>
+
+    <div class="center-link">
+      <a href="how-it-works.html" class="btn-primary" style="margin-top:10px;">
+        View full “How it works” →
+      </a>
+    </div>
+  </section>
+
+  <!-- TECH STACK PREVIEW -->
+  <section id="stack" class="page-section">
+    <div class="section-header">
+      <h2>Tech Stack – What’s inside</h2>
+      <p>Everything runs locally and is optimized for normal laptops.</p>
+    </div>
+
+    <div class="stack-gri

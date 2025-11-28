@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AURA AI · Chef Assistant – Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="top-nav">
+     <nav class="nav-links">
+  <a href="index.html">Home</a>
+  <a href="demo.html" class="active">Demo</a>
+  <a href="how-it-works.html">How it works</a>
+  <a href="stack.html">Tech Stack</a>
+</nav>
+
+  </header>
+
+  <!-- FULL-SCREEN DEMO SHELL -->
+  <main class="demo-shell">
+    <div class="demo-container slide-in">
+
+      <!-- Top header inside the card -->
+      <div class="demo-header-row">
+        <div>
+          <h2 class="demo-title">Live Recipe Chatbot</h2>
+          <p class="demo-subtitle">
+            Type the ingredients lying in your kitchen and let the local ML model + local LLM
+            suggest and explain a recipe – everything running on your machine.
+          </p>
+          <div class="demo-chips">
+            <span>Local only · No paid APIs</span>
+            <span>Retriever: TF-IDF + Logistic Regression</span>
+            <span>LLM: FLAN-T5-small</span>
+          </div>
+        </div>
+        <div class="demo-status-badge">
+          <span class="dot-live"></span>
+          <span>Online · FastAPI @ 127.0.0.1:8000</span>
+        </div>
+      </div>
+
+      <!-- Main 2-column app layout -->
+      <div class="demo-grid demo-grid-tight">
+
+        <!-- CHAT COLUMN -->
+        <div class="chat-card">
+          <div class="chat-header">
+            <div>
+              <h3>Chat with the Chef</h3>
+              <p>Describe your ingredients or write them as a simple list.</p>
+            </div>
+
+            <div class="status-pill">
+              <span class="status-dot" id="status-dot"></span>
+              <span id="status-text">Idle · waiting for your ingredients</span>
+            </div>
+          </div>
+
+          <div class="chat-window" id="chat-messages">
+            <div class="chat-empty">
+              👋 Hey! Tell me what you have at home.<br />
+              Example: <span class="mono">"egg, onion, tomato"</span> or
+              <span class="mono">"I have 2 eggs and some onions"</span>.
+            </div>
+          </div>
+
+          <div class="chat-input-row">
+            <textarea
+              id="chat-input"
+              class="chat-input"
+              rows="1"
+              placeholder="eg. egg, onion, green chili or 'I have 2 eggs and some onions'"></textarea>
+            <button id="send-btn" class="btn-primary">Ask Chef</button>
+          </div>
+
+          <div class="chips-row">
+            <button class="chip" data-template="egg, onion">Egg + Onion</button>
+            <button class="chip" data-template="egg, onion, tomato">Egg · Onion · Tomato</button>
+            <button class="chip" data-template="egg, onion, cucumber, tomato">Salad Style</button>
+            <button class="chip" data-template="egg, onion, green chili, turmeric">Spicy Omelette</button>
+          </div>
+
+          <p class="hint-text">
+            Tip: type your ingredients and hit <code>Ctrl + Enter</code> to send quickly.
+          </p>
+        </div>
+
+        <!-- RECIPE COLUMN -->
+        <div class="recipe-card">
+          <div class="recipe-header">
+            <div>
+              <h3>Suggested Recipe</h3>
+              <p>Chosen by the ML model and explained by the local LLM.</p>
+            </div>
+            <span class="recipe-pill">Local · ML + LLM</span>
+          </div>
+
+          <p id="engine-line" class="engine-line">
+            Engine: waiting for first query…
+          </p>
+
+          <div id="recipe-empty" class="recipe-empty">
+            No recipe selected yet. Send your first message to view a suggestion.
+          </div>
+
+          <div id="recipe-content" class="recipe-content" style="display:none;">
+            <div class="recipe-main">
+              <h2 id="recipe-name"></h2>
+              <p id="recipe-based" class="recipe-based"></p>
+            </div>
+
+            <div class="score-block">
+              <div class="score-row">
+                <span>Model Confidence</span>
+                <span id="score-label">0%</span>
+              </div>
+              <div class="score-bar">
+                <div id="score-fill" class="score-fill"></div>
+              </div>
+            </div>
+
+            <div class="section-title">Ingredients</div>
+            <div id="ingredients-tags" class="ingredients-tags"></div>
+
+            <div class="section-title">Steps</div>
+            <ol id="steps-list" class="steps-list"></ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="page-footer">
+    <span>AURA AI Recipe App · Demo Page</span>
+    <span class="mono">© 2025 Mehtab Singh · All rights reserved.</span>
+  </footer>
+
+  <!-- DEMO PAGE JS (same logic, just new layout) -->
+  <script>
+    const chatMessagesEl = document.getElementById("chat-messages");
+    const chatInputEl = document.getElementById("chat-input");
+    const sendBtn = document.getElementById("send-btn");
+    const statusDot = document.getElementById("status-dot");
+    const statusText = document.getElementById("status-text");
+    const chips = document.querySelectorAll(".chip");
+
+    const recipeEmptyEl = document.getElementById("recipe-empty");
+    const recipeContentEl = document.getElementById("recipe-content");
+    const recipeNameEl = document.getElementById("recipe-name");
+    const recipeBasedEl = document.getElementById("recipe-based");
+    const scoreLabelEl = document.getElementById("score-label");
+    const scoreFillEl = document.getElementById("score-fill");
+    const ingredientsTagsEl = document.getElementById("ingredients-tags");
+    const stepsListEl = document.getElementById("steps-list");
+    const engineLineEl = document.getElementById("engine-line");
+
+    let typingEl = null;
+
+    function setStatus(mode, text) {
+      statusText.textContent = text;
+      statusDot.classList.remove("busy", "error");
+      if (mode === "busy") statusDot.classList.add("busy");
+      else if (mode === "error") statusDot.classList.add("error");
+    }
+
+    function ensureNoEmpty() {
+      const empty = chatMessagesEl.querySelector(".chat-empty");
+      if (empty) empty.remove();
+    }
+
+    function appendMessage(role, text) {
+      ensureNoEmpty();
+      const wrapper = document.createElement("div");
+      wrapper.className = "chat-bubble-wrapper";
+
+      const label = document.createElement("div");
+      label.className = "chat-label";
+      label.textContent = role === "user" ? "You" : "Chef";
+
+      const bubble = document.createElement("div");
+      bubble.className = "chat-bubble " + (role === "user" ? "user" : "bot");
+      bubble.textContent = text;
+
+      wrapper.appendChild(label);
+      wrapper.appendChild(bubble);
+      chatMessagesEl.appendChild(wrapper);
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+
+    function showTyping() {
+      ensureNoEmpty();
+      typingEl = document.createElement("div");
+      typingEl.className = "chat-bubble-wrapper";
+
+      const label = document.createElement("div");
+      label.className = "chat-label";
+      label.textContent = "Chef";
+
+      const bubble = document.createElement("div");
+      bubble.className = "chat-bubble bot";
+
+      const typingWrap = document.createElement("div");
+      typingWrap.className = "typing";
+      for (let i = 0; i < 3; i++) {
+        const dot = document.createElement("div");
+        dot.className = "typing-dot";
+        typingWrap.appendChild(dot);
+      }
+
+      bubble.appendChild(typingWrap);
+      typingEl.appendChild(label);
+      typingEl.appendChild(bubble);
+      chatMessagesEl.appendChild(typingEl);
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+
+    function hideTyping() {
+      if (typingEl?.parentNode) typingEl.remove();
+      typingEl = null;
+    }
+
+    function renderRecipe(data) {
+      if (!data?.success || !data.selected_recipe) {
+        recipeEmptyEl.style.display = "block";
+        recipeContentEl.style.display = "none";
+        if (engineLineEl) {
+          engineLineEl.textContent = "Engine: waiting for a valid recipe prediction…";
+        }
+        return;
+      }
+
+      const r = data.selected_recipe;
+      recipeEmptyEl.style.display = "none";
+      recipeContentEl.style.display = "block";
+
+      recipeNameEl.textContent = r.name || "Untitled Recipe";
+      recipeBasedEl.textContent = data.query_ingredients?.length
+        ? "Based on: " + data.query_ingredients.join(", ")
+        : "Based on your ingredients";
+
+      const score = Math.round((data.similarity_score || 0) * 100);
+      scoreLabelEl.textContent = score + "%";
+      scoreFillEl.style.width = score + "%";
+
+      const engine = data.engine || {};
+      const retriever = engine.retriever || "TF-IDF + Logistic Regression";
+      const generator = engine.generator || "Local LLM";
+      const isLocal = engine.local === false ? "Remote/Unknown" : "Local";
+
+      if (engineLineEl) {
+        engineLineEl.textContent =
+          "Engine: " + retriever + " · " + generator + " · " + isLocal;
+      }
+
+      ingredientsTagsEl.innerHTML = "";
+      (data.matched_ingredients || []).forEach(m => {
+        const t = document.createElement("span");
+        t.className = "pill matched";
+        t.textContent = m;
+        ingredientsTagsEl.appendChild(t);
+      });
+      (data.missing_ingredients || []).forEach(m => {
+        const t = document.createElement("span");
+        t.className = "pill missing";
+        t.textContent = m;
+        ingredientsTagsEl.appendChild(t);
+      });
+
+      stepsListEl.innerHTML = "";
+      (r.steps || []).forEach(s => {
+        const li = document.createElement("li");
+        li.textContent = s;
+        stepsListEl.appendChild(li);
+      });
+    }
+
+    async function sendMessage() {
+      const text = chatInputEl.value.trim();
+      if (!text) {
+        setStatus("error", "Type ingredients first.");
+        return;
+      }
+
+      appendMessage("user", text);
+      chatInputEl.value = "";
+      chatInputEl.focus();
+
+      setStatus("busy", "Thinking with local ML + LLM…");
+      sendBtn.disabled = true;
+      showTyping();
+
+      try {
+        const resp = await fetch("http://127.0.0.1:8000/chat/recipes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ingredients_text: text })
+        });
+
+        hideTyping();
+
+        if (!resp.ok) {
+          setStatus("error", "Backend error");
+          appendMessage("bot", "Backend not responding.");
+          return;
+        }
+
+        const data = await resp.json();
+        if (!data.success) {
+          setStatus("error", data.message || "No recipe found");
+          appendMessage("bot", data.message || "Couldn't find a good match.");
+          renderRecipe(data);
+          return;
+        }
+
+        setStatus("ok", "Ready");
+        appendMessage("bot", data.model_answer);
+        renderRecipe(data);
+
+      } catch (err) {
+        hideTyping();
+        setStatus("error", "Connection failed");
+        appendMessage("bot", "FastAPI is not running.");
+      }
+
+      sendBtn.disabled = false;
+    }
+
+    sendBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      sendMessage();
+    });
+
+    chatInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    chips.forEach(chip => {
+      chip.addEventListener("click", () => {
+        chatInputEl.value = chip.dataset.template;
+        chatInputEl.focus();
+      });
+    });
+
+    setStatus("ok", "Idle · waiting for your ingredients");
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,100 @@
+[
+  {
+    "id": 1,
+    "name": "Simple Masala Omelette",
+    "ingredients": [
+      "egg",
+      "onion",
+      "tomato",
+      "green chili",
+      "salt",
+      "turmeric",
+      "oil",
+      "coriander"
+    ],
+    "steps": [
+      "Beat eggs in a bowl with salt and turmeric.",
+      "Finely chop onion, tomato, green chili and coriander.",
+      "Heat oil in a pan and pour the egg mixture.",
+      "Sprinkle chopped veggies on top and cook on low flame.",
+      "Flip once the base is cooked and fry till golden."
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Egg Bhurji (Indian Scrambled Eggs)",
+    "ingredients": [
+      "egg",
+      "onion",
+      "tomato",
+      "green chili",
+      "ginger garlic paste",
+      "salt",
+      "chili powder",
+      "oil",
+      "coriander"
+    ],
+    "steps": [
+      "Heat oil in a pan and saute onion, green chili and ginger garlic paste.",
+      "Add chopped tomato, salt and chili powder and cook till soft.",
+      "Pour beaten eggs and scramble on medium flame.",
+      "Cook till eggs are soft and fluffy.",
+      "Garnish with coriander and serve with roti or bread."
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Veg Salad Bowl",
+    "ingredients": [
+      "cucumber",
+      "tomato",
+      "onion",
+      "lettuce",
+      "lemon juice",
+      "salt",
+      "black pepper",
+      "olive oil"
+    ],
+    "steps": [
+      "Chop cucumber, tomato, onion and lettuce.",
+      "Add all veggies to a bowl.",
+      "Drizzle olive oil and lemon juice.",
+      "Season with salt and pepper and toss well."
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Creamy Pasta",
+    "ingredients": [
+      "pasta",
+      "milk",
+      "cheese",
+      "garlic",
+      "butter",
+      "salt",
+      "black pepper",
+      "oregano"
+    ],
+    "steps": [
+      "Boil pasta in salted water and keep aside.",
+      "Saute garlic in butter, add milk and bring to a boil.",
+      "Add cheese and stir till sauce becomes thick.",
+      "Add cooked pasta, salt, pepper and oregano and mix well."
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Grilled Cheese Sandwich",
+    "ingredients": [
+      "bread",
+      "cheese",
+      "butter",
+      "black pepper"
+    ],
+    "steps": [
+      "Spread butter on bread slices.",
+      "Place cheese between two slices and sprinkle pepper.",
+      "Grill on tawa or sandwich maker till golden and crispy."
+    ]
+  }
+]

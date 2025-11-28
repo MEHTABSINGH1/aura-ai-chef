@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AURA AI · Chef Assistant – How it works</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header class="top-nav">
+    <div class="nav-left">
+      <span class="nav-logo-dot"></span>
+      <span class="nav-brand">AURA Chef</span>
+    </div>
+    <nav class="nav-links">
+      <a href="index.html#hero">Home</a>
+      <a href="index.html#demo">Demo</a>
+      <a href="index.html#how-it-works" class="active">How it works</a>
+      <a href="index.html#stack">Tech Stack</a>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <section class="page-section slide-in">
+      <div class="section-header">
+        <h2>How it works</h2>
+        <p>
+          From user input to final answer, the system passes through a clear, modular pipeline:
+          normalisation → ML-based recipe selection → LLM-based answer generation.
+        </p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-badge">01</span>
+          <h3>User Input & Normalisation</h3>
+          <p>
+            The user types ingredients like <code>egg, onion, tomato</code> or a natural
+            sentence like <code>"I have 2 eggs and some onions"</code>.
+          </p>
+          <p>
+            The backend tokenises the text, lowercases it and removes duplicates to build a
+            clean list of ingredients.
+          </p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-badge">02</span>
+          <h3>Recipe Prediction (TF-IDF + Logistic Regression)</h3>
+          <p>
+            All recipes from <code>recipes.json</code> are vectorised using TF-IDF over
+            ingredients + name. A Logistic Regression classifier is trained to map
+            ingredient text to a recipe ID.
+          </p>
+          <p>
+            At runtime, your ingredient text is vectorised and passed through the classifier
+            to get the best recipe + confidence score.
+          </p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-badge">03</span>
+          <h3>Matched & Missing Ingredients</h3>
+          <p>
+            For the predicted recipe, we compute which ingredients you already mentioned
+            (matched) and which the recipe requires but you did not mention (missing).
+          </p>
+          <p>
+            This information is sent back in JSON and also used by the LLM to customise
+            the explanation.
+          </p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-badge">04</span>
+          <h3>Local LLM Explanation (FLAN-T5-small)</h3>
+          <p>
+            A FLAN-T5-small model (loaded locally via <code>transformers</code>) receives a prompt
+            describing your ingredients, the selected recipe, matched/missing ingredients
+            and the recipe steps.
+          </p>
+          <p>
+            It generates a friendly explanation that confirms the recipe name, highlights
+            what you already have and how to cook it in clear steps.
+          </p>
+        </div>
+      </div>
+
+      <div class="code-card">
+        <h3>API Contract</h3>
+        <p>All of the above steps happen behind a single API:</p>
+        <pre class="code-block"><code>POST /chat/recipes
+Content-Type: application/json
+
+{
+  "ingredients_text": "egg, onion, tomato"
+}</code></pre>
+
+        <p>Sample (trimmed) response:</p>
+        <pre class="code-block"><code>{
+  "success": true,
+  "query_ingredients": ["egg", "onion", "tomato"],
+  "selected_recipe": { "id": 1, "name": "Simple Masala Omelette", ... },
+  "matched_ingredients": ["egg", "onion", "tomato"],
+  "missing_ingredients": ["green chili", "salt", "turmeric"],
+  "similarity_score": 0.87,
+  "model_answer": "LLM generated explanation...",
+  "engine": {
+    "retriever": "TF-IDF + Logistic Regression",
+    "generator": "google/flan-t5-small",
+    "local": true
+  }
+}</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <span>AURA AI Recipe App · How it works</span>
+    <span class="mono">ML retriever + local LLM generator</span>
+  </footer>
+
+</body>
+</html>
